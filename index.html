@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Planuotė">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>eFly Planuotė</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#0B0B0C;--card:#161618;--line:#2A2A2E;--text:#EDEDEE;--sub:#B4B5B9;--mute:#8A8B90;--smash:#D86A7B;--prod:#9FB4C9;--promise:#E3B55B;--silver:#C9CACC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 16px 24px}
+.hd{padding:0 8px 16px;display:flex;justify-content:space-between;align-items:flex-start}
+.kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#9A9B9F}
+h1{margin:6px 0 0;font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;letter-spacing:-.01em}
+.lede{font-size:14px;color:var(--sub);margin-top:6px}
+.icon-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.task{display:flex;gap:14px}
+.chk{flex-shrink:0;width:28px;height:28px;margin-top:2px;border:1.5px solid #6B6C70;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.chk.sm{width:22px;height:22px;margin:0}
+.chk.on{background:#3A3B3F;border-color:#3A3B3F;color:var(--bg)}
+.chk.hot{border-color:var(--smash)}
+.tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.area{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.badge{font-size:11px;font-weight:600;padding:1px 6px;border-radius:2px;border:1px solid #4A4B50;color:var(--sub);white-space:nowrap}
+.badge.late{background:var(--smash);border-color:var(--smash);color:var(--bg)}
+.badge.now{border-color:var(--text);color:var(--text)}
+.badge.wait{border-color:#7FA7D9;color:#7FA7D9}
+.badge.prom{border-color:var(--promise);color:var(--promise)}
+.ttl{font-size:17px;font-weight:600;line-height:1.3}
+.first{font-size:13px;color:var(--sub);line-height:1.4}
+.body{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1;text-align:left}
+.sec{margin-top:22px;padding:0 8px;display:flex;flex-direction:column;gap:10px}
+.sec-t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9A9B9F;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--silver);text-align:left;width:100%}
+.row span:last-child{color:#9A9B9F;white-space:nowrap}
+.empty{color:var(--sub);font-size:15px;line-height:1.5;padding:24px 8px}
+.btn{min-height:44px;padding:0 16px;border:1px solid #4A4B50;border-radius:3px;font-size:14px;font-weight:600;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.danger{color:var(--smash);border-color:#6E2A35}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.link{font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.evhd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.big{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--smash);white-space:nowrap}
+.tl{display:flex;flex-direction:column;margin-top:4px}
+.tl-row{display:flex;gap:12px;align-items:center;min-height:46px;border-radius:3px}
+.tl-row .d{width:44px;font-size:12px;font-weight:600;color:#9A9B9F}
+.tl-row .t{flex:1;font-size:14px;color:var(--silver);text-align:left;min-height:44px;display:flex;align-items:center}
+.tl-row.done .t,.tl-row.done .d{color:#6F7075}.tl-row.done .t{text-decoration:line-through}
+.tl-row.cur{background:#2A1418;border:1px solid #6E2A35;margin:2px -8px;padding:0 8px}
+.tl-row.cur .d{color:var(--smash)}.tl-row.cur .t{color:var(--text);font-weight:600}
+.tl-row.late .d{color:var(--smash)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px}
+.chip{flex-shrink:0;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:3px;font-size:13px;color:var(--sub)}
+.chip.on{border-color:var(--smash);color:var(--text)}
+.bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.bar button{display:flex;flex-direction:column;gap:6px;font-size:10px;color:var(--mute);min-height:36px;text-align:left}
+.bar i{display:block;height:4px;background:#2E2F33}
+.bar .past i{background:var(--prod)}.bar .cur i{background:#E3E4E6}.bar .cur{color:var(--text);font-weight:600}
+.eves{display:flex;gap:8px}
+.eve{width:30px;height:30px;border-radius:2px;border:1.5px solid #4A4B50}
+.eve.on{background:var(--prod);border-color:var(--prod)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222225;background:rgba(11,11,12,.96);backdrop-filter:blur(10px)}
+nav button{min-width:64px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute);font-size:11px}
+nav button.on{color:var(--text);font-weight:600}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet.hidden{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet-card{position:relative;width:100%;max-width:480px;max-height:88vh;overflow:auto;background:#131315;border-top:1px solid var(--line);padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.sheet-card h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9A9B9F}
+input,select,textarea{background:#0B0B0C;border:1px solid #3A3B3F;border-radius:3px;padding:12px;min-height:46px;width:100%;text-transform:none;letter-spacing:0}
+input[type=date]{-webkit-appearance:none;appearance:none}
+.inl{display:flex;gap:10px;align-items:center;font-size:14px;text-transform:none;letter-spacing:0;color:var(--text);flex-direction:row;min-height:44px}
+.inl input{width:22px;min-height:22px;height:22px;accent-color:var(--promise)}
+.hint{font-size:12px;color:var(--mute);line-height:1.5}
+.wait{border-color:#7FA7D9;color:#7FA7D9}
+.lanes{display:flex;gap:8px;overflow-x:auto;padding:0 0 14px}
+.sugg{font-size:12px;color:var(--mute);font-style:italic}
+.toast{position:fixed;left:50%;max-width:86vw;text-align:center;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:3px;font-size:14px;font-weight:600;z-index:20;transition:opacity .3s}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav id="tabs">
+  <button data-act="tab" data-v="today" aria-label="Šiandien"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M8 12l3 3 5-6"/></svg>Šiandien</button>
+  <button data-act="tab" data-v="smash" aria-label="Smash"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Smash</button>
+  <button data-act="tab" data-v="proj" aria-label="Projektai"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>Projektai</button>
+  <button data-act="newTask" aria-label="Nauja užduotis"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>Nauja</button>
+</nav>
+<div id="sheet" class="sheet hidden"><div class="sheet-bg" data-act="close"></div><div class="sheet-card" id="sheetCard"></div></div>
+
+<script>
+'use strict';
+/* ================= config ================= */
+const KEY = 'dx.v1';
+const APP_URL = 'https://efly-audio.github.io/planuote/';
+const AREAS = {
+  smash: { name: 'Smash', color: 'var(--smash)' },
+  prod: { name: 'DnB', color: 'var(--prod)' },
+  beats: { name: 'eFly Beats', color: '#B9A6D6' },
+  pack: { name: 'Sample pack', color: '#9FC9B4' },
+  plugins: { name: 'Pluginai', color: '#D3B48C' },
+  course: { name: 'Kursas', color: '#C9C29F' },
+  kita: { name: 'Kita', color: 'var(--silver)' }
+};
+const LANES = {
+  prod: ['Idėja', 'Aranž.', 'Mix', 'Feedb.', 'Finish', 'Master', 'Label'],
+  beats: ['Idėja', 'Beat', 'Aranž.', 'Mix/Master', 'Release'],
+  pack: ['Idėja', 'Garsai', 'Atranka', 'Pakavimas', 'Release'],
+  plugins: ['Idėja', 'v0.1', 'Testai', 'v1', 'Release'],
+  course: ['Idėja', 'Planas', 'Įrašymas', 'Montažas', 'Release']
+};
+const MUSIC = ['prod', 'beats'];
+const EVENINGS = 4;
+// Suggested first steps where he tends to get stuck.
+const SUGGEST = {
+  'Aranž.': "Nukopijuot 16 barų loop'ą per visą ilgį ir sudėt markerius: intro / drop / break",
+  'Mix': 'Gain staging: busai iki ~-6 dBFS peak, sub mono check',
+  'Feedb.': "Nusiųst bounce'ą 2 žmonėms su vienu konkrečiu klausimu",
+  'Finish': 'Paklausyt per 3 sistemas, užsirašyt 5 pastabas',
+  'Master': 'Įmest reference šalia, sulygint LUFS ir paklausyt drop\'ą'
+};
+// [offset, title, first step, waitFor, chain]
+const SMASH_T = [
+  [-28, "Surast 3 DJ'us", 'Parašyt pirmam kandidatui'],
+  [-21, "Patvirtint line-up'ą", 'Surašyt 3 vardus ir set laikus'],
+  [-21, "Gaut bio + nuotraukas iš DJ'ų", "Parašyt DJ'ams vieną žinutę", "DJ'ai"],
+  [-20, 'Gaut afišą iš Beno', 'Nusiųst Benui line-up\'ą ir datą', 'Benas'],
+  [-17, "Sukurt FB event'ą", "Nukopijuot praeito event'o aprašymą"],
+  [-14, "Įkelt 1-ą promo postą kiekvienam DJ", "Atidaryt FB event'o diskusiją"],
+  [-12, 'Įkelt afišą į IG story', 'Išsaugot afišą telefone'],
+  [-9, "Įkelt 2-ą promo postą kiekvienam DJ", "Atidaryt FB event'o diskusiją"],
+  [-7, 'Nusiųst anonsą Start FM', 'Parašyt 3 sakinių tekstą'],
+  [-5, "Įkelt IG story + reel'ą", "Paimt 15 s iš praeito stream'o"],
+  [-4, "Įkelt 3-ią promo postą kiekvienam DJ", "Atidaryt FB event'o diskusiją"],
+  [-1, 'Įkelt IG story „rytoj!“', 'Afiša + laikas 15:00'],
+  [0, "Groti renginį ir įrašyt podcast'ą", 'Paleist OBS ir patikrint garsą'],
+  [3, 'Suderint kitą datą su Smash by Mama', 'Parašyt Smash by Mama', '', true],
+  [3, "Sumontuot podcast'ą", 'Atidaryt įrašą ir pažymėt pradžią/pabaigą'],
+  [5, "Įkelt podcast'ą į YouTube + Spotify", 'Eksportuot MP3'],
+  [7, 'Atnaujint archyvo puslapį', 'Atidaryt archyvo failą']
+];
+const RELEASE_T = [
+  [-28, "Išsiųst galutinį master'į label'iui", 'Eksportuot 24-bit WAV'],
+  [-21, 'Patikrint artwork ir metadata', "Atidaryt label'io laišką"],
+  [-14, "Susiplanuot promo: snippet'ai, premiere", "Išsirinkt 15 s snippet'ą"],
+  [-7, "Įkelt IG teaser'į", "Sukarpyt snippet'ą"],
+  [-3, 'Įkelt IG story „po 3 d.“', 'Išsaugot artwork telefone'],
+  [0, 'Įkelt release postą ir pasidalint', 'Paimt release linką'],
+  [3, "Padaryt repost'us ir padėkot", 'Peržiūrėt pažymėjimus'],
+  [7, "Įsidėt į savo DJ setus", "Įsidėt į rekordbox playlist'ą"]
+];
+// Phases are derived from the offset, so custom steps land in the right block too.
+function phaseOf(kind, off) {
+  if (off === 0) return kind === 'smash' ? 'Renginys' : 'Release diena';
+  if (off > 0) return kind === 'smash' ? 'Po renginio' : 'Po release';
+  if (off <= -21) return kind === 'smash' ? 'Line-up' : 'Paruošimas';
+  return 'Promo';
+}
+
+/* ================= state ================= */
+function blank() {
+  return { v: 2, events: [], tracks: [], tasks: [], backlog: [], evenings: {}, settings: { hour: 9, topic: '', token: '', repo: 'eFly-audio/planuote-push' }, sync: {} };
+}
+function migrate(s) {
+  if (s.v === 1) {
+    s.events.forEach(e => { e.kind = 'smash'; });
+    s.tracks.forEach(t => { t.lane = 'prod'; if (t.stage >= 3) t.stage += 1; });
+    s.backlog = []; s.sync = {};
+    s.settings = Object.assign({ hour: 9, topic: '', token: '', repo: 'eFly-audio/planuote-push' }, s.settings);
+    Object.keys(s.evenings).forEach(k => { while (s.evenings[k].length < EVENINGS) s.evenings[k].push(false); });
+    s.v = 2;
+  }
+  if (s.settings && s.settings.repo === 'eFly-audio/dx-push') s.settings.repo = 'eFly-audio/planuote-push';
+  return s;
+}
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && (s.v === 1 || s.v === 2)) return migrate(s); } catch (e) {} return blank(); }
+let S = load();
+try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Nepavyko išsaugot'); }
+  scheduleSync();
+}
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+/* ================= dates ================= */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => iso(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const WD = ['Sekmadienis', 'Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis', 'Šeštadienis'];
+const WDs = ['Sk', 'Pr', 'An', 'Tr', 'Kt', 'Pn', 'Št'];
+const MON = ['sausio', 'vasario', 'kovo', 'balandžio', 'gegužės', 'birželio', 'liepos', 'rugpjūčio', 'rugsėjo', 'spalio', 'lapkričio', 'gruodžio'];
+const human = s => { const d = parse(s); return MON[d.getMonth()] + ' ' + d.getDate() + ' d.'; };
+const short = s => s ? s.slice(5).replace('-', '.') : '';
+const dshort = s => WDs[parse(s).getDay()] + ' ' + short(s);
+const dlab = off => off === 0 ? 'D' : (off < 0 ? 'D' + off : 'D+' + off);
+function weekKey(d = new Date()) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return t.getUTCFullYear() + '-W' + Math.ceil(((t - y0) / 864e5 + 1) / 7);
+}
+const weekEnd = s => { const d = parse(s); const wd = d.getDay() || 7; return addDays(s, 7 - wd); };
+const weekStart = s => { const d = parse(s); const wd = d.getDay() || 7; return addDays(s, 1 - wd); };
+function rel(days) {
+  if (days === null) return '';
+  if (days < 0) return 'vėluoja ' + (-days) + ' d.';
+  if (days === 0) return 'šiandien';
+  if (days === 1) return 'rytoj';
+  return 'po ' + days + ' d.';
+}
+
+/* ================= helpers ================= */
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+let tab = 'today', curEvent = null, lane = 'prod', relView = null;
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; }, 2200); setTimeout(() => t.remove(), 2600);
+}
+const CHECK = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+const PLUS = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>';
+function promoteNext(l) {
+  if (activeIn(l)) return;
+  const nx = S.tracks.find(x => x.lane === l && !x.done && !x.active && !x.shelved);
+  if (nx) { nx.active = true; setTimeout(() => toast('Dabar aktyvus: ' + nx.name), 2700); }
+}
+const activeIn = l => S.tracks.find(x => x.lane === l && x.active && !x.done);
+const evName = ev => ev.kind === 'release' ? 'Release · ' + ev.name : 'Smash #' + ev.num;
+const evArea = ev => ev.kind === 'release' ? (ev.lane || 'prod') : 'smash';
+const firstFor = tr => tr.first || SUGGEST[LANES[tr.lane][tr.stage]] || '';
+const eveCount = (k = weekKey()) => (S.evenings[k] || []).filter(Boolean).length;
+
+/* ================= aggregation ================= */
+// All open things as seen on date t (used for the screen and for future push digests).
+function items(t = today()) {
+  const out = [];
+  S.events.forEach(ev => ev.steps.forEach(st => {
+    if (st.done) return;
+    out.push({ kind: 'step', id: st.id, ev: ev.id, area: evArea(ev), tag: evName(ev) + ' · ' + phaseOf(ev.kind, st.off), title: st.title, first: st.first, wait: st.wait, date: addDays(ev.date, st.off) });
+  }));
+  S.tasks.forEach(tk => {
+    if (tk.done) return;
+    out.push({ kind: 'task', id: tk.id, area: tk.area, tag: AREAS[tk.area].name, title: tk.title, first: tk.first, date: tk.due || null, promise: tk.promise, wait: tk.wait, repeat: tk.repeat });
+  });
+  Object.keys(LANES).forEach(l => {
+    const tr = activeIn(l);
+    if (!tr || tr.lastDone === t) return;
+    const stage = LANES[l][tr.stage];
+    out.push({ kind: 'track', id: tr.id, area: l, tag: AREAS[l].name + ' · ' + stage, title: tr.name + (tr.today ? ': ' + tr.today : ''), first: firstFor(tr), date: (tr.promise && tr.promise.date) || null, promise: tr.promise, track: true, lane: l });
+  });
+  const bl = S.backlog.filter(b => !b.done);
+  if (bl.length && !S.backlog.some(b => b.done && b.doneOn >= weekStart(t))) {
+    out.push({ kind: 'backlog', id: bl[0].id, area: 'smash', tag: 'Podcast backlog · liko ' + bl.length, title: bl[0].title, first: 'Atidaryt įrašą', date: weekEnd(t) });
+  }
+  out.forEach(i => { i.days = i.date ? diff(t, i.date) : null; i.score = score(i, t); });
+  return out.sort((a, b) => a.score - b.score);
+}
+function score(i, t) {
+  if (i.days !== null && i.days < 0) return i.days / 1000;
+  if (i.days === 0) return 1;
+  if (i.promise && i.days !== null && i.days <= 3) return 2 + i.days / 10;
+  if (i.track) {
+    if (i.lane === 'prod') return eveCount(weekKey(parse(t))) >= EVENINGS ? 6 : 3;
+    return i.lane === 'beats' ? 3.5 : 5;
+  }
+  if (i.days !== null && i.days <= 2) return 4 + i.days / 10;
+  return 10 + (i.days ?? 999);
+}
+const topFor = t => items(t).filter(i => i.score < 10).slice(0, 3);
+
+/* ================= views ================= */
+function render() {
+  document.querySelectorAll('nav [data-act=tab]').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+  $('#view').innerHTML = tab === 'today' ? vToday() : tab === 'smash' ? vSmash() : relView ? vRelease() : vProj();
+  window.scrollTo(0, 0);
+}
+function badges(i) {
+  let b = '';
+  if (i.days !== null && i.days < 0) b += `<span class="badge late">Vėluoja ${-i.days} d.</span>`;
+  else if (i.days === 0) b += `<span class="badge now">Šiandien</span>`;
+  else if (i.days !== null) b += `<span class="badge">${h(dshort(i.date))} · ${h(rel(i.days))}</span>`;
+  if (i.wait) b += `<span class="badge wait">Laukiu: ${h(i.wait)}</span>`;
+  if (i.promise && i.promise.who) b += `<span class="badge prom">Pažadėjau: ${h(i.promise.who)}${i.promise.date ? ' · ' + h(short(i.promise.date)) : ''}</span>`;
+  if (i.repeat) b += `<span class="badge">↻ ${h(i.repeat)} d.</span>`;
+  return b;
+}
+const dataAttrs = i => `data-k="${i.kind}" data-id="${i.id}" data-ev="${i.ev || ''}"`;
+function taskCard(i) {
+  return `<div class="card task">
+    <button class="chk" data-act="done" ${dataAttrs(i)} aria-label="Pažymėti atlikta"></button>
+    <button class="body" data-act="open" ${dataAttrs(i)}>
+      <div class="tags"><span class="area" style="color:${AREAS[i.area].color}">${h(i.tag)}</span>${badges(i)}</div>
+      <div class="ttl">${h(i.title)}</div>
+      ${i.first ? `<div class="first">${i.wait ? 'Jei neatsiuntė' : 'Pirmas žingsnis'}: ${h(i.first)}</div>` : ''}
+    </button></div>`;
+}
+function vToday() {
+  const d = new Date(), all = items();
+  const top = all.filter(i => i.score < 10).slice(0, 3);
+  const rest = all.filter(i => !top.includes(i) && i.days !== null && i.days <= 14).slice(0, 6);
+  const n = top.length;
+  const lede = n === 0 ? 'Nieko degančio.' : n === 1 ? '1 dalykas. Tik tiek.' : n + ' dalykai. Daugiau nereikia.';
+  const anything = S.events.length || S.tracks.length || S.tasks.length;
+  return `<div class="hd"><div><div class="kick">${WD[d.getDay()]} · ${pad(d.getMonth() + 1)}-${pad(d.getDate())}</div><h1>Šiandien</h1><div class="lede">${lede}</div></div>
+    <button class="icon-btn" data-act="settings" aria-label="Nustatymai"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+    ${n ? `<div class="stack">${top.map(taskCard).join('')}</div>` :
+      `<div class="empty">${anything ? 'Šiandien niekas nedega. Gali kurt laisvai.' : 'Tuščia. Pradėk nuo Smash renginio datos arba gabalo Projektuose.'}</div>`}
+    ${rest.length ? `<div class="sec"><div class="sec-t">Artėja</div>${rest.map(i => `<button class="row" data-act="open" ${dataAttrs(i)}><span>${h(i.title)}</span><span>${h(dshort(i.date))} · ${h(rel(i.days))}</span></button>`).join('')}</div>` : ''}`;
+}
+
+/* --- cycle timeline (Smash + release) --- */
+function countdown(dd, kind) {
+  const what = kind === 'smash' ? 'renginio' : "release'o";
+  if (dd === 0) return { big: 'Šiandien', small: kind === 'smash' ? 'renginys' : 'release' };
+  if (dd > 0) return { big: String(dd), small: (dd === 1 ? 'diena' : dd % 10 === 0 || (dd >= 11 && dd <= 19) ? 'dienų' : dd % 10 === 1 ? 'diena' : 'dienos') + ' iki ' + what };
+  return { big: '+' + (-dd), small: 'd. po ' + what };
+}
+function timeline(ev) {
+  const t = today(), dd = diff(t, ev.date);
+  const done = ev.steps.filter(s => s.done).length;
+  const steps = [...ev.steps].sort((a, b) => a.off - b.off);
+  const curId = (steps.find(s => !s.done && diff(t, addDays(ev.date, s.off)) >= 0) || {}).id;
+  const col = AREAS[evArea(ev)].color, cd = countdown(dd, ev.kind);
+  let html = '', ph = '';
+  steps.forEach(s => {
+    const p = phaseOf(ev.kind, s.off);
+    if (p !== ph) {
+      const left = steps.filter(x => phaseOf(ev.kind, x.off) === p && !x.done).length;
+      html += `<div class="sec-t" style="margin:${ph ? 18 : 6}px 0 4px">${h(p)}<span style="letter-spacing:0;text-transform:none">${left ? left + ' liko' : 'atlikta ✓'}</span></div>`;
+      ph = p;
+    }
+    const date = addDays(ev.date, s.off), sd = diff(t, date);
+    const cls = s.done ? 'done' : s.id === curId && sd <= 2 ? 'cur' : sd < 0 ? 'late' : '';
+    const when = s.done ? '' : sd < 0 ? 'vėluoja' : sd === 0 ? 'šiandien' : sd === 1 ? 'rytoj' : 'po ' + sd + ' d.';
+    html += `<div class="tl-row ${cls}"><span class="d" style="width:58px">${h(dshort(date))}</span>
+      <button class="chk sm ${s.done ? 'on' : ''} ${cls === 'cur' ? 'hot' : ''}" data-act="toggleStep" data-ev="${ev.id}" data-id="${s.id}" aria-label="${s.done ? 'Atžymėti' : 'Pažymėti atlikta'}">${s.done ? CHECK : ''}</button>
+      <button class="t" data-act="open" data-k="step" data-ev="${ev.id}" data-id="${s.id}" style="flex-wrap:wrap;gap:6px;padding:6px 0">${h(s.title)}${s.wait ? ` <span class="badge wait">laukiu: ${h(s.wait)}</span>` : ''}</button>
+      <span style="font-size:12px;color:${sd < 0 && !s.done ? 'var(--smash)' : '#8A8B90'};white-space:nowrap">${when}</span></div>`;
+  });
+  return `<div class="card evhd"><div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:600">${h(WD[parse(ev.date).getDay()])}, ${h(human(ev.date))}${ev.kind === 'smash' ? ' · 15:00–20:00' : ''}</div><div style="font-size:13px;color:var(--sub)">${done} iš ${ev.steps.length} užduočių atlikta</div></div>
+    <div style="text-align:right"><div class="big" style="color:${col}">${h(cd.big)}</div><div style="font-size:11px;color:var(--sub)">${h(cd.small)}</div></div></div>
+  <div class="tl" style="padding:8px 0 0">${html}</div>
+  <div class="btns" style="margin-top:16px;padding:0 8px">
+    <button class="btn" data-act="addStep" data-ev="${ev.id}">+ Užduotis</button>
+    <button class="btn" data-act="icsEvent" data-ev="${ev.id}">Į kalendorių</button>
+    <button class="btn" data-act="editEvent" data-ev="${ev.id}">${ev.kind === 'smash' ? 'Renginys' : 'Release'}</button>
+  </div>`;
+}
+function pickEvent() {
+  const sm = S.events.filter(e => e.kind === 'smash');
+  if (!sm.length) return null;
+  const ev = sm.find(e => e.id === curEvent);
+  if (ev) return ev;
+  const t = today(), sorted = [...sm].sort((a, b) => a.date.localeCompare(b.date));
+  return sorted.find(e => diff(t, e.date) >= -7 && e.steps.some(s => !s.done)) || sorted.find(e => e.steps.some(s => !s.done)) || sorted[sorted.length - 1];
+}
+function vSmash() {
+  const ev = pickEvent();
+  const sm = S.events.filter(e => e.kind === 'smash');
+  const head = `<div class="hd"><div><div class="kick" style="color:var(--smash)">Smash Sessions</div><h1>${ev ? 'Renginys #' + h(ev.num) : 'Renginiai'}</h1></div>
+    <button class="icon-btn" data-act="newEvent" aria-label="Naujas renginys">${PLUS}</button></div>`;
+  let body;
+  if (!ev) body = `<div class="empty">Įvesk kito renginio datą, ir visos užduotys susidėlios pačios: nuo DJ'ų paieškos 4 sav. prieš iki podcast'o ir kitos datos derinimo.</div><div style="padding:0 8px"><button class="btn pri" data-act="newEvent">Naujas renginys</button></div>`;
+  else {
+    curEvent = ev.id;
+    const chips = sm.length > 1 ? `<div class="chips">${[...sm].sort((a, b) => b.date.localeCompare(a.date)).map(e => `<button class="chip ${e.id === ev.id ? 'on' : ''}" data-act="pickEv" data-id="${e.id}">#${h(e.num)} · ${h(short(e.date))}</button>`).join('')}</div>` : '';
+    body = chips + timeline(ev);
+  }
+  const bl = S.backlog.filter(b => !b.done);
+  const rec = S.tasks.filter(t => t.area === 'smash' && !t.done);
+  return head + body + `
+    <div class="sec"><div class="sec-t">Podcast backlog · po 1 per savaitę <button class="link" data-act="addBacklog">+ Pridėt</button></div>
+      ${bl.length ? bl.map((b, i) => `<div class="row" style="align-items:center"><span>${i === 0 ? '→ ' : ''}${h(b.title)}</span><span style="display:flex;gap:14px"><button class="link" data-act="doneBacklog" data-id="${b.id}">Įkeltas</button><button class="link" data-act="delBacklog" data-id="${b.id}">✕</button></span></div>`).join('') : '<div class="hint">Tuščia. Sudėk neįkeltus epizodus.</div>'}
+    </div>
+    <div class="sec"><div class="sec-t">Kiti Smash darbai <button class="link" data-act="newTask" data-area="smash">+ Pridėt</button></div>
+      ${rec.length ? rec.map(t => `<button class="row" data-act="open" data-k="task" data-id="${t.id}"><span>${h(t.title)}${t.repeat ? ' ↻' : ''}</span><span>${t.due ? h(rel(diff(today(), t.due))) : ''}</span></button>`).join('') : '<div class="hint">Pvz. lipdukai ir flaieriai kas ~120 d.</div>'}
+      ${S.settings.hour !== undefined ? `<div class="hint">„Į kalendorių“ sudeda likusius žingsnius į iPhone kalendorių su priminimu ${pad(S.settings.hour)}:00.</div>` : ''}
+    </div>`;
+}
+
+function vProj() {
+  const stages = LANES[lane], tr = activeIn(lane);
+  const queue = S.tracks.filter(x => x.lane === lane && !x.done && !x.active);
+  const finished = S.tracks.filter(x => x.lane === lane && x.done);
+  const rels = S.events.filter(e => e.kind === 'release' && e.steps.some(s => !s.done));
+  const wk = S.evenings[weekKey()] || Array(EVENINGS).fill(false);
+  const word = MUSIC.includes(lane) ? 'gabalas' : 'projektas';
+  const head = `<div class="hd"><div><div class="kick" style="color:${AREAS[lane].color}">Projektai</div><h1>${h(AREAS[lane].name)}</h1></div>
+    <button class="icon-btn" data-act="newTrack" aria-label="Naujas ${word}">${PLUS}</button></div>
+    <div class="lanes">${Object.keys(LANES).map(l => `<button class="chip ${l === lane ? 'on' : ''}" style="${l === lane ? 'border-color:' + AREAS[l].color : ''}" data-act="lane" data-v="${l}">${h(AREAS[l].name)}${activeIn(l) ? ' •' : ''}</button>`).join('')}</div>`;
+  const last = tr && tr.stage === stages.length - 1;
+  const active = tr ? `<div class="card stack" style="gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <button class="body" data-act="open" data-k="track" data-id="${tr.id}"><div style="font-size:18px;font-weight:600">${h(tr.name)}</div>${tr.note ? `<div style="font-size:13px;color:var(--sub)">${h(tr.note)}</div>` : ''}</button>
+        ${tr.promise && tr.promise.who ? `<span class="badge prom">${h(tr.promise.who)}${tr.promise.date ? ' · ' + h(short(tr.promise.date)) : ''}</span>` : ''}
+      </div>
+      <div class="bar" style="grid-template-columns:repeat(${stages.length},minmax(0,1fr))">${stages.map((s, i) => `<button class="${i < tr.stage ? 'past' : i === tr.stage ? 'cur' : ''}" style="--c:${AREAS[lane].color}" data-act="stage" data-id="${tr.id}" data-i="${i}" aria-label="Etapas ${s}"><i style="${i < tr.stage ? 'background:' + AREAS[lane].color : ''}"></i>${s}</button>`).join('')}</div>
+      <button class="body" data-act="open" data-k="track" data-id="${tr.id}" style="border-top:1px solid #26262A;padding-top:12px;gap:6px">
+        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9A9B9F">Kita sesija${tr.lastDone === today() ? ' · šiandien padaryta ✓' : ''}</div>
+        <div style="font-size:15px;font-weight:600">${h(tr.today || 'Įrašyk, ką darai kitą sesiją')}</div>
+        ${firstFor(tr) ? `<div class="first">Pirmas žingsnis: ${h(firstFor(tr))}${!tr.first && SUGGEST[stages[tr.stage]] ? ' <span class="sugg">(pasiūlymas)</span>' : ''}</div>` : ''}
+      </button>
+      ${last ? `<button class="btn pri" data-act="newRelease" data-id="${tr.id}">Yra release data → paleist release ciklą</button>` : ''}
+    </div>`
+    : `<div class="empty">${queue.length ? 'Nėra aktyvaus. Pasirink vieną iš eilės.' : 'Pridėk ' + word + ', prie kurio dabar dirbi. Aktyvus vienu metu tik vienas.'}</div>`;
+  return head + active + (MUSIC.includes(lane) ? `
+    <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div><div style="font-size:15px;font-weight:600">Vakarai prie muzikos</div><div style="font-size:13px;color:var(--sub);margin-top:4px">Šią savaitę · tikslas ${EVENINGS}</div></div>
+      <div class="eves">${wk.map((on, i) => `<button class="eve ${on ? 'on' : ''}" data-act="evening" data-i="${i}" aria-label="Vakaras ${i + 1}"></button>`).join('')}</div>
+    </div>` : '') + `
+    ${rels.length ? `<div class="sec"><div class="sec-t">Release ciklai</div>${rels.map(e => { const nx = [...e.steps].filter(s => !s.done).sort((a, b) => a.off - b.off)[0]; return `<button class="row" data-act="openRel" data-id="${e.id}"><span>${h(e.name)}${nx ? ' · ' + h(nx.title) : ''}</span><span>${h(dshort(e.date))}</span></button>`; }).join('')}</div>` : ''}
+    <div class="sec"><div class="sec-t">Eilė</div>
+      ${queue.length ? queue.map(o => `<button class="row" data-act="open" data-k="track" data-id="${o.id}"><span>${h(o.name)}${o.shelved ? ' · lentynoj' : ''}</span><span>${stages[o.stage]}</span></button>`).join('') : '<div class="hint">Tuščia.</div>'}
+      <div class="hint">Griežtai: naujas nepasileidžia, kol aktyvus nebaigtas arba nepadėtas į lentyną.</div>
+      ${finished.length ? `<div class="sec-t" style="margin-top:12px">Baigti</div>${finished.map(o => `<button class="row" data-act="open" data-k="track" data-id="${o.id}"><span>${h(o.name)}</span><span>✓</span></button>`).join('')}` : ''}
+    </div>`;
+}
+function vRelease() {
+  const ev = S.events.find(e => e.id === relView);
+  if (!ev) { relView = null; return vProj(); }
+  return `<div class="hd"><div><div class="kick" style="color:${AREAS[evArea(ev)].color}">Release ciklas</div><h1>${h(ev.name)}</h1></div>
+    <button class="icon-btn" data-act="closeRel" aria-label="Atgal"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button></div>` + timeline(ev);
+}
+
+/* ================= sheets ================= */
+function sheet(html, onSubmit) {
+  const c = $('#sheetCard');
+  c.innerHTML = html;
+  $('#sheet').classList.remove('hidden');
+  const f = c.querySelector('form');
+  if (f && onSubmit) f.onsubmit = e => { e.preventDefault(); onSubmit(new FormData(f), f); };
+}
+function closeSheet() { $('#sheet').classList.add('hidden'); $('#sheetCard').innerHTML = ''; }
+const promiseFields = (p, withDate) => `
+  <label class="inl"><input type="checkbox" name="hasP" ${p && p.who ? 'checked' : ''} onchange="this.closest('form').querySelector('.pf').style.display=this.checked?'flex':'none'">Pažadėjau kažkam</label>
+  <div class="pf stack" style="display:${p && p.who ? 'flex' : 'none'}">
+    <label>Kam<input name="who" value="${h(p && p.who)}" placeholder="pvz. Genic, label'is"></label>
+    ${withDate ? `<label>Iki kada<input type="date" name="pdate" value="${h(p && p.date)}"></label>` : ''}
+  </div>`;
+const readPromise = (fd, withDate) => fd.get('hasP') && fd.get('who').trim() ? { who: fd.get('who').trim(), date: withDate ? fd.get('pdate') || '' : '' } : null;
+const areaSelect = sel => `<label>Sritis<select name="area">${Object.keys(AREAS).map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${AREAS[k].name}</option>`).join('')}</select></label>`;
+
+function taskForm(tk, pre) {
+  sheet(`<h2>${tk ? 'Užduotis' : 'Nauja užduotis'}</h2><form class="stack">
+    ${areaSelect(tk ? tk.area : pre)}
+    <label>Ką padaryt<input name="title" required value="${h(tk && tk.title)}" placeholder="pvz. Užsakyt lipdukus"></label>
+    <label>Iki kada<input type="date" name="due" value="${h(tk ? tk.due : today())}"></label>
+    <label>Pirmas mažas žingsnis<input name="first" value="${h(tk && tk.first)}" placeholder="pvz. Atidaryt failą"></label>
+    <label>Laukiu iš (nebūtina)<input name="wait" value="${h(tk && tk.wait)}" placeholder="pvz. Benas"></label>
+    <label>Kartojasi kas N dienų (nebūtina)<input name="repeat" inputmode="numeric" value="${h(tk && tk.repeat)}" placeholder="pvz. 120"></label>
+    ${promiseFields(tk && tk.promise, false)}
+    <div class="btns"><button class="btn pri" type="submit">${tk ? 'Išsaugot' : 'Pridėt'}</button>
+      ${tk ? `<button class="btn" type="button" data-act="icsTask" data-id="${tk.id}">Į kalendorių</button><button class="btn danger" type="button" data-act="delTask" data-id="${tk.id}">Ištrint</button>` : `<button class="btn" type="button" data-act="close">Atšaukt</button>`}</div></form>`,
+    fd => {
+      const v = { area: fd.get('area'), title: fd.get('title').trim(), due: fd.get('due'), first: fd.get('first').trim(), wait: fd.get('wait').trim(), repeat: parseInt(fd.get('repeat'), 10) || 0, promise: readPromise(fd, false) };
+      if (tk) Object.assign(tk, v); else S.tasks.push({ id: uid(), done: false, ...v });
+      save(); closeSheet(); render(); if (!tk) toast('Pridėta');
+    });
+}
+function newEvent(prefillDate) {
+  const last = S.events.filter(e => e.kind === 'smash').reduce((m, e) => Math.max(m, Number(e.num) || 0), 0);
+  sheet(`<h2>Naujas renginys</h2><form class="stack">
+    <label>Numeris<input name="num" inputmode="numeric" value="${last ? last + 1 : ''}" required placeholder="pvz. 18"></label>
+    <label>Data<input type="date" name="date" required value="${prefillDate || addDays(today(), 28)}"></label>
+    <div class="hint">Susikurs ${SMASH_T.length} užduotys: line-up'as (4 sav. prieš), promo, renginys, podcast'as. Pažymėjus „Suderint kitą datą“, pasiūlys kitą renginį.</div>
+    <div class="btns"><button class="btn pri" type="submit">Sukurt ciklą</button><button class="btn" type="button" data-act="close">Atšaukt</button></div></form>`,
+    fd => {
+      const ev = makeEvent('smash', fd.get('date'), SMASH_T, { num: fd.get('num').trim() });
+      curEvent = ev.id; tab = 'smash'; afterCreate(ev);
+    });
+}
+function makeEvent(kind, date, tpl, extra) {
+  const t = today();
+  const ev = Object.assign({ id: uid(), kind, date, steps: tpl.map(([off, title, first, wait, chain]) => ({ id: uid(), off, title, first, wait: wait || '', chain: !!chain, done: addDays(date, off) < t, doneOn: addDays(date, off) < t ? t : '' })) }, extra);
+  S.events.push(ev);
+  return ev;
+}
+function afterCreate(ev) {
+  const past = ev.steps.filter(x => x.done).length;
+  save(); closeSheet(); render();
+  toast(past ? past + ' praėję žingsniai pažymėti. Atžymėk, jei nepadaryti.' : 'Užduotys sukurtos');
+}
+function newRelease(trackId) {
+  const tr = S.tracks.find(x => x.id === trackId); if (!tr) return;
+  sheet(`<h2>Release: ${h(tr.name)}</h2><form class="stack">
+    <label>Release data<input type="date" name="date" required value="${addDays(today(), 42)}"></label>
+    <label>Label'is (nebūtina)<input name="label" value="${h(tr.note)}"></label>
+    <div class="hint">Susikurs ${RELEASE_T.length} užduotys nuo 4 sav. prieš release iki savaitės po. Gabalas nueis į „Baigti“, tad atsilaisvins vieta kitam.</div>
+    <div class="btns"><button class="btn pri" type="submit">Paleist ciklą</button><button class="btn" type="button" data-act="close">Atšaukt</button></div></form>`,
+    fd => {
+      const ev = makeEvent('release', fd.get('date'), RELEASE_T, { name: tr.name, label: fd.get('label').trim(), lane: tr.lane, track: tr.id });
+      tr.done = true; tr.active = false; promoteNext(tr.lane); relView = ev.id; tab = 'proj'; afterCreate(ev);
+    });
+}
+function editEvent(id) {
+  const ev = S.events.find(e => e.id === id); if (!ev) return;
+  const sm = ev.kind === 'smash';
+  sheet(`<h2>${h(evName(ev))}</h2><form class="stack">
+    ${sm ? `<label>Numeris<input name="num" value="${h(ev.num)}" required></label>` : `<label>Pavadinimas<input name="name" value="${h(ev.name)}" required></label>`}
+    <label>Data<input type="date" name="date" required value="${h(ev.date)}"></label>
+    <div class="hint">Pakeitus datą, visi žingsniai pasislenka kartu.</div>
+    <div class="btns"><button class="btn pri" type="submit">Išsaugot</button><button class="btn danger" type="button" data-act="delEvent" data-id="${ev.id}">Ištrint</button></div></form>`,
+    fd => { if (sm) ev.num = fd.get('num').trim(); else ev.name = fd.get('name').trim(); ev.date = fd.get('date'); save(); closeSheet(); render(); });
+}
+function editStep(evId, id) {
+  const ev = S.events.find(e => e.id === evId); if (!ev) return;
+  const st = id ? ev.steps.find(s => s.id === id) : null;
+  sheet(`<h2>${st ? 'Užduotis' : 'Nauja užduotis'}</h2><form class="stack">
+    <label>Ką padaryt<input name="title" required value="${h(st && st.title)}"></label>
+    <label>Kada<input type="date" name="date" required value="${addDays(ev.date, st ? st.off : -7)}"></label>
+    <label>Pirmas mažas žingsnis<input name="first" value="${h(st && st.first)}"></label>
+    <label>Laukiu iš (nebūtina)<input name="wait" value="${h(st && st.wait)}" placeholder="pvz. Benas"></label>
+    <div class="btns"><button class="btn pri" type="submit">Išsaugot</button>${st ? `<button class="btn danger" type="button" data-act="delStep" data-ev="${ev.id}" data-id="${st.id}">Ištrint</button>` : `<button class="btn" type="button" data-act="close">Atšaukt</button>`}</div></form>`,
+    fd => {
+      const v = { title: fd.get('title').trim(), off: diff(ev.date, fd.get('date')), first: fd.get('first').trim(), wait: fd.get('wait').trim() };
+      if (st) Object.assign(st, v); else ev.steps.push({ id: uid(), done: false, ...v });
+      save(); closeSheet(); render();
+    });
+}
+function editTrack(id) {
+  const tr = id ? S.tracks.find(x => x.id === id) : null;
+  const l = tr ? tr.lane : lane, stages = LANES[l], act = activeIn(l);
+  const canActivate = tr && !tr.active && !tr.done && !act;
+  sheet(`<h2>${tr ? h(tr.name) : 'Naujas · ' + h(AREAS[l].name)}</h2><form class="stack">
+    <label>Pavadinimas<input name="name" required value="${h(tr && tr.name)}"></label>
+    <label>Pastaba<input name="note" value="${h(tr && tr.note)}" placeholder="pvz. label'is, kam skirta"></label>
+    <label>Etapas<select name="stage">${stages.map((s, i) => `<option value="${i}" ${(tr ? tr.stage : 0) === i ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <label>Ką darai kitą sesiją<input name="today" value="${h(tr && tr.today)}"></label>
+    <label>Pirmas mažas žingsnis<input name="first" value="${h(tr && tr.first)}" placeholder="${h(SUGGEST[stages[tr ? tr.stage : 0]] || '')}"></label>
+    ${promiseFields(tr && tr.promise, true)}
+    ${!tr && act ? `<div class="hint">Aktyvus jau yra „${h(act.name)}“, tad šitas eis į eilę.</div>` : ''}
+    ${tr && !tr.active && !tr.done && act ? `<div class="hint">Aktyvuot negalima, kol „${h(act.name)}“ nebaigtas arba nepadėtas į lentyną.</div>` : ''}
+    <div class="btns"><button class="btn pri" type="submit">Išsaugot</button>
+      ${canActivate ? `<button class="btn" type="button" data-act="activate" data-id="${tr.id}">Daryt aktyviu</button>` : ''}
+      ${tr && tr.active && !tr.done ? `<button class="btn" type="button" data-act="shelve" data-id="${tr.id}">Į lentyną</button>` : ''}
+      ${tr && !tr.done ? `<button class="btn" type="button" data-act="finishTrack" data-id="${tr.id}">Baigtas ✓</button>` : ''}
+      ${tr && tr.done ? `<button class="btn" type="button" data-act="reopenTrack" data-id="${tr.id}">Atgal į eilę</button>` : ''}
+      ${tr ? `<button class="btn danger" type="button" data-act="delTrack" data-id="${tr.id}">Ištrint</button>` : ''}</div></form>`,
+    fd => {
+      const v = { name: fd.get('name').trim(), note: fd.get('note').trim(), stage: +fd.get('stage'), today: fd.get('today').trim(), first: fd.get('first').trim(), promise: readPromise(fd, true) };
+      if (tr) Object.assign(tr, v);
+      else S.tracks.push({ id: uid(), lane: l, active: !act, done: false, lastDone: '', ...v });
+      save(); closeSheet(); render();
+    });
+}
+function settings() {
+  const st = S.settings, sy = S.sync || {};
+  sheet(`<h2>Nustatymai</h2>
+    <div class="sec-t">Push priminimai</div>
+    <div class="hint">Rytinis push'as su dienos top 3 ir sekmadienio vakaro apžvalga. Siunčia GitHub Actions per ntfy. Telefone reikia ntfy app'o su šituo topic'u.</div>
+    <form class="stack" id="pushForm">
+      <label>ntfy topic<input name="topic" value="${h(st.topic)}" placeholder="spausk Sugeneruot"></label>
+      <label>GitHub repo<input name="repo" value="${h(st.repo)}"></label>
+      <label>GitHub token (fine-grained, tik tam repo)<input name="token" type="password" value="${h(st.token)}" autocomplete="off"></label>
+      <label>Kalendoriaus priminimų valanda<input type="number" name="hour" min="0" max="23" value="${st.hour}"></label>
+      <div class="btns"><button class="btn pri" type="submit">Išsaugot</button><button class="btn" type="button" data-act="genTopic">Sugeneruot topic</button></div>
+      <div class="btns"><button class="btn" type="button" data-act="testPush">Bandomasis push'as</button><button class="btn" type="button" data-act="syncNow">Sinchronizuot</button></div>
+      <div class="hint" id="syncState">${sy.at ? 'Paskutinis sync: ' + h(sy.at) + (sy.err ? ' · klaida: ' + h(sy.err) : ' ✓') : 'Dar nesinchronizuota.'}</div>
+    </form>
+    <div class="sec-t" style="margin-top:8px">Atsarginė kopija</div>
+    <div class="hint">Viskas laikoma šiame telefone. Kartais pasidaryk kopiją.</div>
+    <div class="btns"><button class="btn" data-act="export">Eksportuot</button><button class="btn" data-act="import">Importuot</button></div>
+    <input type="file" id="impFile" accept="application/json,.json" style="display:none">
+    <div class="hint">eFly Planuotė v0.3</div>`,
+    fd => {
+      Object.assign(st, { topic: fd.get('topic').trim(), repo: fd.get('repo').trim(), token: fd.get('token').trim(), hour: Math.min(23, Math.max(0, parseInt(fd.get('hour'), 10) || 9)) });
+      save(); toast('Išsaugota'); syncNow();
+    });
+  $('#impFile').onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    file.text().then(txt => { const s = JSON.parse(txt); if (!s || !(s.v === 1 || s.v === 2)) throw 0; S = migrate(s); save(); closeSheet(); render(); toast('Importuota'); })
+      .catch(() => toast('Netinkamas failas'));
+  };
+}
+
+/* ================= push sync ================= */
+// Builds the next 14 days of morning digests + upcoming Sunday reviews and writes them
+// to schedule.json in a private repo; a GitHub Actions cron there sends them via ntfy.
+function buildSchedule() {
+  const t = today(), days = {}, reviews = {};
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(t, i), top = topFor(d);
+    if (top.length) days[d] = { title: top.length + (top.length === 1 ? ' dalykas' : ' dalykai') + ' šiandien', lines: top.map(x => (x.days < 0 ? '⚠ ' : '') + x.title) };
+  }
+  const sun = weekEnd(t), ws = weekStart(t);
+  const doneN = S.events.reduce((n, e) => n + e.steps.filter(s => s.done && s.doneOn >= ws).length, 0)
+    + S.tasks.filter(x => x.doneOn >= ws).length + S.backlog.filter(x => x.doneOn >= ws).length;
+  const next = items(addDays(sun, 1)).filter(x => x.date && x.date > sun && x.date <= addDays(sun, 7)).slice(0, 5);
+  reviews[sun] = {
+    title: 'Savaitės apžvalga',
+    lines: [`Padaryta: ${doneN}`, `Vakarai prie muzikos: ${eveCount()}/${EVENINGS}`]
+      .concat(next.length ? ['Kitą savaitę:'].concat(next.map(x => `${dshort(x.date)} · ${x.title}`)) : ['Kitą savaitę nieko suplanuoto.'])
+  };
+  return { topic: S.settings.topic, app: APP_URL, updated: new Date().toISOString(), days, reviews };
+}
+let syncTimer = null;
+function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(true), 4000); }
+const b64 = str => btoa(unescape(encodeURIComponent(str)));
+async function syncNow(quiet) {
+  const st = S.settings;
+  if (!st.token || !st.repo || !st.topic) { if (!quiet) toast('Trūksta topic, repo arba token'); return; }
+  const url = `https://api.github.com/repos/${st.repo}/contents/schedule.json`;
+  const hd = { Authorization: 'Bearer ' + st.token, Accept: 'application/vnd.github+json' };
+  try {
+    let sha;
+    const g = await fetch(url, { headers: hd, cache: 'no-store' });
+    if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error('GET ' + g.status);
+    const p = await fetch(url, { method: 'PUT', headers: hd, body: JSON.stringify({ message: 'sync', content: b64(JSON.stringify(buildSchedule(), null, 1)), sha }) });
+    if (!p.ok) throw new Error('PUT ' + p.status);
+    S.sync = { at: new Date().toLocaleString('lt-LT'), err: '' };
+    if (!quiet) toast('Sinchronizuota');
+  } catch (e) {
+    S.sync = { at: new Date().toLocaleString('lt-LT'), err: String(e.message || e) };
+    if (!quiet) toast('Sync nepavyko: ' + S.sync.err);
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  const el = $('#syncState'); if (el) el.textContent = 'Paskutinis sync: ' + S.sync.at + (S.sync.err ? ' · klaida: ' + S.sync.err : ' ✓');
+}
+async function testPush() {
+  const topic = (document.querySelector('#pushForm [name=topic]') || {}).value || S.settings.topic;
+  if (!topic) return toast('Pirma sugeneruok topic');
+  const top = topFor(today());
+  try {
+    const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: 'Planuotė: bandymas', message: top.length ? top.map(x => x.title).join('\n') : 'Veikia. Šiandien nieko degančio.', click: APP_URL }) });
+    toast(r.ok ? "Išsiųsta. Patikrink ntfy." : 'Klaida ' + r.status);
+  } catch (e) { toast('Nepavyko išsiųst'); }
+}
+
+/* ================= calendar (.ics) ================= */
+const esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+function ics(list) {
+  const H = pad(S.settings.hour ?? 9);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//eFly//Planuote//LT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  list.forEach(e => {
+    L.push('BEGIN:VEVENT', 'UID:' + e.uid + '@planuote.efly', 'DTSTAMP:' + stamp, 'DTSTART:' + e.date.replace(/-/g, '') + 'T' + H + '0000', 'DURATION:PT15M',
+      'SUMMARY:' + esc(e.title), 'DESCRIPTION:' + esc(e.desc), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(e.title), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.join('\r\n');
+}
+function sendFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function icsEvent(id) {
+  const ev = S.events.find(e => e.id === id); if (!ev) return;
+  const t = today();
+  const list = ev.steps.filter(s => !s.done && addDays(ev.date, s.off) >= t)
+    .map(s => ({ uid: s.id, date: addDays(ev.date, s.off), title: evName(ev) + ' · ' + s.title, desc: s.first ? 'Pirmas žingsnis: ' + s.first : '' }));
+  if (!list.length) return toast('Nėra būsimų žingsnių');
+  sendFile((ev.kind === 'smash' ? 'smash-' + ev.num : 'release') + '.ics', ics(list), 'text/calendar');
+}
+function icsTask(id) {
+  const tk = S.tasks.find(x => x.id === id); if (!tk || !tk.due) return toast('Užduotis be datos');
+  sendFile('planuote-' + tk.id + '.ics', ics([{ uid: tk.id, date: tk.due, title: tk.title, desc: tk.first ? 'Pirmas žingsnis: ' + tk.first : '' }]), 'text/calendar');
+}
+
+/* ================= actions ================= */
+function markEvening() {
+  const k = weekKey(); const wk = S.evenings[k] || Array(EVENINGS).fill(false);
+  const i = wk.indexOf(false); if (i >= 0) wk[i] = true; S.evenings[k] = wk;
+}
+function findStep(evId, id) { const ev = S.events.find(e => e.id === evId); return ev ? [ev, ev.steps.find(s => s.id === id)] : [null, null]; }
+function completeStep(ev, st) {
+  st.done = true; st.doneOn = today();
+  if (st.chain && ev.kind === 'smash') setTimeout(() => newEvent(addDays(ev.date, 28)), 450);
+}
+let armed = 0;
+function confirmDel() {
+  if (Date.now() - armed < 3000) { armed = 0; return true; }
+  armed = Date.now(); toast('Spausk dar kartą, kad ištrintum'); return false;
+}
+const ACTIONS = {
+  tab: b => { tab = b.dataset.v; relView = null; render(); },
+  close: () => closeSheet(),
+  settings: () => settings(),
+  newTask: b => taskForm(null, b.dataset.area || (tab === 'smash' ? 'smash' : tab === 'proj' ? lane : 'kita')),
+  newEvent: () => newEvent(),
+  newTrack: () => editTrack(null),
+  newRelease: b => newRelease(b.dataset.id),
+  lane: b => { lane = b.dataset.v; render(); },
+  openRel: b => { relView = b.dataset.id; render(); },
+  closeRel: () => { relView = null; render(); },
+  pickEv: b => { curEvent = b.dataset.id; render(); },
+  editEvent: b => editEvent(b.dataset.ev),
+  addStep: b => editStep(b.dataset.ev, null),
+  icsEvent: b => icsEvent(b.dataset.ev),
+  icsTask: b => icsTask(b.dataset.id),
+  open: b => {
+    const k = b.dataset.k;
+    if (k === 'step') editStep(b.dataset.ev, b.dataset.id);
+    else if (k === 'task') taskForm(S.tasks.find(x => x.id === b.dataset.id));
+    else if (k === 'track') editTrack(b.dataset.id);
+    else if (k === 'backlog') { tab = 'smash'; render(); }
+  },
+  done: b => {
+    const k = b.dataset.k, id = b.dataset.id, t = today();
+    let msg = 'Padaryta';
+    if (k === 'step') { const [ev, st] = findStep(b.dataset.ev, id); if (st) completeStep(ev, st); }
+    else if (k === 'task') {
+      const tk = S.tasks.find(x => x.id === id);
+      if (tk && tk.repeat) { tk.due = addDays(tk.due || t, tk.repeat); msg = 'Kitas kartas: ' + short(tk.due); }
+      else if (tk) { tk.done = true; tk.doneOn = t; }
+    }
+    else if (k === 'track') { const tr = S.tracks.find(x => x.id === id); if (tr) { tr.lastDone = t; if (MUSIC.includes(tr.lane)) markEvening(); msg = 'Sesija įskaityta'; } }
+    else if (k === 'backlog') { const bl = S.backlog.find(x => x.id === id); if (bl) { bl.done = true; bl.doneOn = t; msg = 'Epizodas įkeltas'; } }
+    b.classList.add('on'); b.innerHTML = CHECK;
+    save(); setTimeout(render, 350); toast(msg);
+  },
+  toggleStep: b => {
+    const [ev, st] = findStep(b.dataset.ev, b.dataset.id); if (!st) return;
+    if (st.done) { st.done = false; st.doneOn = ''; } else completeStep(ev, st);
+    save(); render();
+  },
+  delStep: b => { const [ev] = findStep(b.dataset.ev, b.dataset.id); if (ev && confirmDel()) { ev.steps = ev.steps.filter(s => s.id !== b.dataset.id); save(); closeSheet(); render(); } },
+  delEvent: b => { if (confirmDel()) { S.events = S.events.filter(e => e.id !== b.dataset.id); curEvent = null; relView = null; save(); closeSheet(); render(); } },
+  delTask: b => { if (confirmDel()) { S.tasks = S.tasks.filter(x => x.id !== b.dataset.id); save(); closeSheet(); render(); } },
+  delTrack: b => { if (confirmDel()) { S.tracks = S.tracks.filter(x => x.id !== b.dataset.id); save(); closeSheet(); render(); } },
+  stage: b => { const tr = S.tracks.find(x => x.id === b.dataset.id); if (tr) { tr.stage = +b.dataset.i; save(); render(); } },
+  activate: b => { const tr = S.tracks.find(x => x.id === b.dataset.id); if (tr && !activeIn(tr.lane)) { tr.active = true; tr.shelved = false; save(); closeSheet(); render(); toast('Aktyvus'); } },
+  shelve: b => { const tr = S.tracks.find(x => x.id === b.dataset.id); if (tr && confirmDel()) { tr.active = false; tr.shelved = true; save(); closeSheet(); render(); toast('Padėtas į lentyną'); } },
+  finishTrack: b => { const tr = S.tracks.find(x => x.id === b.dataset.id); if (tr) { tr.done = true; tr.active = false; promoteNext(tr.lane); save(); closeSheet(); render(); toast('Baigtas. Respect.'); } },
+  reopenTrack: b => { const tr = S.tracks.find(x => x.id === b.dataset.id); if (tr) { tr.done = false; tr.active = !activeIn(tr.lane); save(); closeSheet(); render(); } },
+  evening: b => { const k = weekKey(); const wk = S.evenings[k] || Array(EVENINGS).fill(false); wk[+b.dataset.i] = !wk[+b.dataset.i]; S.evenings[k] = wk; save(); render(); },
+  addBacklog: () => sheet(`<h2>Podcast backlog</h2><form class="stack"><label>Epizodas<input name="title" required placeholder="pvz. Ep. #12 su guest DJ"></label>
+      <div class="btns"><button class="btn pri" type="submit">Pridėt</button><button class="btn" type="button" data-act="close">Atšaukt</button></div></form>`,
+    fd => { S.backlog.push({ id: uid(), title: fd.get('title').trim(), done: false }); save(); closeSheet(); render(); }),
+  doneBacklog: b => { const bl = S.backlog.find(x => x.id === b.dataset.id); if (bl) { bl.done = true; bl.doneOn = today(); save(); render(); toast('Epizodas įkeltas'); } },
+  delBacklog: b => { if (confirmDel()) { S.backlog = S.backlog.filter(x => x.id !== b.dataset.id); save(); render(); } },
+  genTopic: () => { const i = document.querySelector('#pushForm [name=topic]'); if (i) i.value = 'planuote-efly-' + uid() + uid(); },
+  testPush: () => testPush(),
+  syncNow: () => syncNow(),
+  export: () => sendFile('planuote-backup-' + today() + '.json', JSON.stringify(S, null, 1), 'application/json'),
+  import: () => $('#impFile').click()
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const fn = ACTIONS[b.dataset.act]; if (fn) { e.preventDefault(); fn(b); }
+});
+let lastDay = today();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (today() !== lastDay) { lastDay = today(); render(); }
+  scheduleSync();
+});
+
+render();
+scheduleSync();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
